@@ -1,0 +1,13 @@
+{
+  "name": "ideogram-inpaint-tagger",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Browser-based captioning tool for Ideogram 4 inpaint training pairs.",
+  "scripts": {
+    "start": "node server.js",
+    "check": "node --check server.js && node --check public/app.js"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}

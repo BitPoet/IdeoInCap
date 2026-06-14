@@ -1,0 +1,292 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="color-scheme" content="dark" />
+    <title>IdeoInCap — Ideogram Inpaint Tagger</title>
+    <link rel="stylesheet" href="/styles.css" />
+  </head>
+  <body>
+    <div class="app-shell">
+      <aside class="sidebar">
+        <div class="brand">
+          <div class="brand-mark">F</div>
+          <div>
+            <strong>IdeoInCap</strong>
+            <span>Inpaint dataset studio</span>
+          </div>
+        </div>
+
+        <div class="sidebar-section">
+          <div class="section-heading">
+            <span>Datasets</span>
+            <button class="icon-button" id="new-dataset-button" aria-label="Create dataset">+</button>
+          </div>
+          <nav id="dataset-list" class="dataset-list"></nav>
+        </div>
+
+        <button class="settings-card" id="settings-button">
+          <span class="settings-icon">⌘</span>
+          <span>
+            <strong>Storage folder</strong>
+            <small id="storage-summary">Not configured</small>
+          </span>
+          <span class="chevron">›</span>
+        </button>
+      </aside>
+
+      <main class="workspace">
+        <header class="topbar">
+          <div>
+            <p class="eyebrow">Ideogram 4 · Inpaint training</p>
+            <h1 id="dataset-title">Choose a dataset</h1>
+          </div>
+          <div class="legend">
+            <span><i class="dot missing"></i>Needs both</span>
+            <span><i class="dot partial"></i>In progress</span>
+            <span><i class="dot complete"></i>Ready</span>
+          </div>
+        </header>
+
+        <section id="empty-state" class="empty-state">
+          <div class="empty-graphic">
+            <span></span><span></span><span></span>
+          </div>
+          <p class="eyebrow">Start here</p>
+          <h2>Build a precise image-pair dataset.</h2>
+          <p>Choose a storage folder, create a dataset, then drop in your first PNG.</p>
+          <button class="primary-button" id="empty-action">Choose storage folder</button>
+        </section>
+
+        <section id="dataset-view" class="dataset-view hidden">
+          <div class="board-toolbar">
+            <div>
+              <strong id="entry-count">0 entries</strong>
+              <span>Ordered by file number</span>
+            </div>
+            <button class="primary-button compact" id="add-images-button">+ Add images</button>
+            <input type="file" id="add-images-input" accept="image/png" multiple hidden />
+          </div>
+          <div id="tile-grid" class="tile-grid"></div>
+        </section>
+      </main>
+    </div>
+
+    <div id="toast-region" class="toast-region" aria-live="polite"></div>
+
+    <dialog id="folder-dialog" class="dialog folder-dialog">
+      <form method="dialog" class="dialog-shell">
+        <div class="dialog-header">
+          <div>
+            <p class="eyebrow">Global setting</p>
+            <h2>Choose storage folder</h2>
+          </div>
+          <button class="close-button" value="cancel" aria-label="Close">×</button>
+        </div>
+        <div class="folder-location">
+          <label>
+            <span>Drive</span>
+            <select id="drive-select" aria-label="Drive"></select>
+          </label>
+          <div class="folder-path" id="folder-path"></div>
+        </div>
+        <div class="folder-browser" id="folder-browser"></div>
+        <div class="dialog-actions">
+          <button class="secondary-button" value="cancel">Cancel</button>
+          <button class="primary-button" id="choose-folder-button" value="default">Use this folder</button>
+        </div>
+      </form>
+    </dialog>
+
+    <dialog id="dataset-dialog" class="dialog small-dialog">
+      <form method="dialog" class="dialog-shell" id="dataset-form">
+        <div class="dialog-header">
+          <div>
+            <p class="eyebrow">New collection</p>
+            <h2>Create dataset</h2>
+          </div>
+          <button class="close-button" value="cancel" aria-label="Close">×</button>
+        </div>
+        <label class="field">
+          <span>Dataset title</span>
+          <input id="dataset-name-input" autocomplete="off" placeholder="e.g. Product retouching" />
+          <small>A folder with this title will be created inside your storage folder.</small>
+        </label>
+        <div class="dialog-actions">
+          <button class="secondary-button" value="cancel">Cancel</button>
+          <button class="primary-button" id="create-dataset-button" value="default">Create dataset</button>
+        </div>
+      </form>
+    </dialog>
+
+    <dialog id="prompt-dialog" class="prompt-dialog">
+      <div class="prompt-shell">
+        <header class="prompt-header">
+          <div>
+            <p class="eyebrow">Prompt editor</p>
+            <h2 id="prompt-title">Entry 1</h2>
+          </div>
+          <div class="prompt-header-actions">
+            <button class="secondary-button" id="close-prompt-button">Cancel</button>
+            <button class="primary-button" id="save-prompt-button">Save prompt</button>
+          </div>
+        </header>
+        <div class="prompt-layout">
+          <section class="canvas-panel">
+            <div class="canvas-toolbar">
+              <span>Training image</span>
+              <button class="draw-button" id="draw-bbox-button">＋ Draw bbox</button>
+            </div>
+            <div class="image-stage" id="image-stage">
+              <img id="prompt-image" alt="Training image" draggable="false" />
+              <div id="bbox-layer" class="bbox-layer"></div>
+              <div id="draw-rect" class="draw-rect hidden"></div>
+            </div>
+            <p class="canvas-help" id="canvas-help">Select an element to show its bounding box.</p>
+          </section>
+          <section class="form-panel">
+            <div class="form-scroll">
+              <div class="form-section">
+                <div class="form-section-heading">
+                  <div>
+                    <span class="step-number">01</span>
+                    <h3>Composition</h3>
+                  </div>
+                </div>
+                <label class="field">
+                  <span>High-level description</span>
+                  <textarea id="prompt-description" rows="4" placeholder="Describe the complete target image..."></textarea>
+                </label>
+              </div>
+
+              <div class="form-section">
+                <div class="form-section-heading">
+                  <div>
+                    <span class="step-number">02</span>
+                    <h3>Style</h3>
+                  </div>
+                </div>
+                <div class="field-grid">
+                  <label class="field">
+                    <span>Aesthetics</span>
+                    <input id="style-aesthetics" placeholder="clean, futuristic, editorial" />
+                  </label>
+                  <label class="field">
+                    <span>Lighting</span>
+                    <input id="style-lighting" placeholder="soft studio light" />
+                  </label>
+                  <label class="field">
+                    <span>Photo</span>
+                    <input id="style-photo" placeholder="50mm lens, shallow depth of field" />
+                  </label>
+                  <label class="field">
+                    <span>Medium</span>
+                    <input id="style-medium" placeholder="digital photography" />
+                  </label>
+                </div>
+              </div>
+
+              <div class="form-section">
+                <div class="form-section-heading">
+                  <div>
+                    <span class="step-number">03</span>
+                    <h3>Background</h3>
+                  </div>
+                </div>
+                <label class="field">
+                  <span>Description</span>
+                  <textarea id="background-description" rows="3" placeholder="Describe the background and surroundings..."></textarea>
+                </label>
+              </div>
+
+              <div class="form-section elements-section">
+                <div class="form-section-heading">
+                  <div>
+                    <span class="step-number">04</span>
+                    <h3>Elements</h3>
+                  </div>
+                  <button class="text-button" id="add-element-button">+ Add element</button>
+                </div>
+                <div id="element-list" class="element-list"></div>
+              </div>
+            </div>
+          </section>
+        </div>
+      </div>
+    </dialog>
+
+    <template id="tile-template">
+      <article class="image-tile">
+        <div class="tile-image-wrap">
+          <img class="tile-image" alt="" />
+          <span class="tile-number"></span>
+          <div class="training-drop-hint">
+            <span>↻</span>
+            <strong>Replace training PNG</strong>
+          </div>
+          <div class="drop-overlay">
+            <button class="drop-target reference-drop" data-upload="reference">
+              <span>↗</span>
+              <strong>Reference PNG</strong>
+            </button>
+            <button class="drop-target prompt-drop" data-upload="prompt">
+              <span>{ }</span>
+              <strong>Prompt JSON</strong>
+            </button>
+            <button class="edit-prompt-button">Edit prompt</button>
+          </div>
+        </div>
+        <div class="tile-meta">
+          <div>
+            <strong class="tile-filename"></strong>
+            <span class="tile-status"></span>
+          </div>
+          <button class="tile-menu" aria-label="Entry actions">•••</button>
+        </div>
+      </article>
+    </template>
+
+    <template id="element-template">
+      <article class="element-card">
+        <button class="element-summary">
+          <span class="element-index"></span>
+          <span>
+            <strong class="element-title">Untitled element</strong>
+            <small class="element-subtitle">No bounding box</small>
+          </span>
+          <span class="element-toggle">⌄</span>
+        </button>
+        <div class="element-body">
+          <div class="element-toolbar">
+            <div class="segmented">
+              <button data-type="obj">Object</button>
+              <button data-type="text">Text</button>
+            </div>
+            <button class="delete-element">Remove</button>
+          </div>
+          <label class="field element-description-field">
+            <span>Description</span>
+            <textarea rows="3" placeholder="Describe this object..."></textarea>
+          </label>
+          <label class="field element-text-field hidden">
+            <span>Exact text</span>
+            <input placeholder="Text shown in the image" />
+          </label>
+          <div class="bbox-heading">
+            <span>Bounding box</span>
+            <button class="text-button draw-for-element">Draw on image</button>
+          </div>
+          <div class="coord-grid">
+            <label><span>Y min</span><input type="number" min="0" max="1000" /></label>
+            <label><span>X min</span><input type="number" min="0" max="1000" /></label>
+            <label><span>Y max</span><input type="number" min="0" max="1000" /></label>
+            <label><span>X max</span><input type="number" min="0" max="1000" /></label>
+          </div>
+        </div>
+      </article>
+    </template>
+
+    <script src="/app.js"></script>
+  </body>
+</html>
