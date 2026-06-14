@@ -216,11 +216,30 @@
       </div>
     </dialog>
 
+    <dialog id="reference-preview-dialog" class="reference-preview-dialog">
+      <div class="reference-preview-shell">
+        <header>
+          <div>
+            <p class="eyebrow">Reference image</p>
+            <h2 id="reference-preview-title"></h2>
+          </div>
+          <button class="close-button" id="close-reference-preview" aria-label="Close">×</button>
+        </header>
+        <div class="reference-preview-stage">
+          <img id="reference-preview-image" alt="Reference image preview" />
+        </div>
+      </div>
+    </dialog>
+
     <template id="tile-template">
       <article class="image-tile">
         <div class="tile-image-wrap">
           <img class="tile-image" alt="" />
           <span class="tile-number"></span>
+          <button class="reference-thumbnail hidden" aria-label="View reference image">
+            <img alt="" />
+            <span>View</span>
+          </button>
           <div class="training-drop-hint">
             <span>↻</span>
             <strong>Replace training PNG</strong>

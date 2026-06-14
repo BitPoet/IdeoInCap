@@ -111,9 +111,21 @@ h1 { margin-bottom: 0; font-size: 26px; letter-spacing: -.035em; }
 .image-tile[data-status="complete"] .tile-image-wrap { border-color: var(--green); }
 .tile-image { width: 100%; height: 100%; display: block; object-fit: cover; }
 .tile-number {
-  position: absolute; left: 10px; top: 10px; min-width: 27px; padding: 5px 7px; border-radius: 6px;
+  position: absolute; z-index: 3; left: 10px; top: 10px; min-width: 27px; padding: 5px 7px; border-radius: 6px;
   background: rgba(12, 13, 11, .75); backdrop-filter: blur(6px); font-size: 10px; font-weight: 800; text-align: center;
 }
+.reference-thumbnail {
+  position: absolute; z-index: 4; right: 10px; top: 10px; width: 54px; height: 54px; padding: 0;
+  overflow: hidden; border: 2px solid rgba(255, 255, 255, .82); border-radius: 9px;
+  background: #111; box-shadow: 0 4px 16px rgba(0, 0, 0, .4);
+}
+.reference-thumbnail img { width: 100%; height: 100%; display: block; object-fit: cover; }
+.reference-thumbnail span {
+  position: absolute; inset: auto 0 0; padding: 3px; background: rgba(10, 11, 9, .76);
+  color: #fff; font-size: 8px; font-weight: 800; opacity: 0; transition: opacity .14s;
+}
+.reference-thumbnail:hover { border-color: var(--accent); transform: translateY(-1px); }
+.reference-thumbnail:hover span { opacity: 1; }
 .training-drop-hint {
   position: absolute; inset: 10px 10px auto; z-index: 2; display: flex; align-items: center; justify-content: center;
   gap: 7px; padding: 10px; border: 1px dashed var(--accent); border-radius: 8px;
@@ -186,6 +198,21 @@ h1 { margin-bottom: 0; font-size: 26px; letter-spacing: -.035em; }
 .folder-row span:first-child { color: var(--accent); }
 .folder-empty { padding: 50px; color: var(--muted); text-align: center; font-size: 12px; }
 .small-dialog .field { padding: 24px 25px 30px; }
+
+.reference-preview-dialog {
+  width: min(920px, calc(100vw - 48px)); height: min(820px, calc(100vh - 48px)); padding: 0;
+  border: 1px solid #393d34; border-radius: 15px; background: #11120f; color: var(--text);
+  box-shadow: 0 30px 100px rgba(0,0,0,.65);
+}
+.reference-preview-dialog::backdrop { background: rgba(4, 5, 4, .84); backdrop-filter: blur(7px); }
+.reference-preview-shell { height: 100%; display: flex; flex-direction: column; }
+.reference-preview-shell header {
+  display: flex; justify-content: space-between; align-items: flex-start; padding: 17px 20px;
+  border-bottom: 1px solid var(--line); background: var(--panel);
+}
+.reference-preview-shell h2 { margin: 0; font-size: 16px; letter-spacing: -.02em; }
+.reference-preview-stage { flex: 1; min-height: 0; display: grid; place-items: center; padding: 20px; }
+.reference-preview-stage img { max-width: 100%; max-height: 100%; display: block; object-fit: contain; }
 
 .field { display: grid; gap: 7px; }
 .field > span, .bbox-heading > span { color: #c8cbc2; font-size: 10px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; }

@@ -44,6 +44,9 @@ const elements = {
   drawButton: $("#draw-bbox-button"),
   canvasHelp: $("#canvas-help"),
   elementList: $("#element-list"),
+  referencePreviewDialog: $("#reference-preview-dialog"),
+  referencePreviewTitle: $("#reference-preview-title"),
+  referencePreviewImage: $("#reference-preview-image"),
 };
 
 async function api(url, options = {}) {
@@ -187,6 +190,20 @@ function renderTiles() {
     $(".tile-status", tile).textContent = statusLabel(entry);
     $(".edit-prompt-button", tile).addEventListener("click", () => openPromptEditor(entry));
 
+    if (entry.hasReference) {
+      const thumbnail = $(".reference-thumbnail", tile);
+      const thumbnailImage = $("img", thumbnail);
+      thumbnail.classList.remove("hidden");
+      thumbnailImage.src = `${entry.referenceUrl}?v=${Date.now()}`;
+      thumbnailImage.alt = `Reference image ${entry.id}`;
+      thumbnail.addEventListener("click", (event) => {
+        event.stopPropagation();
+        openReferencePreview(entry);
+      });
+      thumbnail.addEventListener("dragover", (event) => event.stopPropagation());
+      thumbnail.addEventListener("drop", (event) => event.stopPropagation());
+    }
+
     for (const target of $$(".drop-target", tile)) {
       target.addEventListener("click", () => chooseTileFile(entry, target.dataset.upload));
       target.addEventListener("dragover", (event) => {
@@ -243,6 +260,12 @@ function renderTiles() {
     uploadTrainingImages([...event.dataTransfer.files]);
   });
   elements.tileGrid.append(newTile);
+}
+
+function openReferencePreview(entry) {
+  elements.referencePreviewTitle.textContent = `${state.activeDataset} · ${entry.id}.reference.png`;
+  elements.referencePreviewImage.src = `${entry.referenceUrl}?v=${Date.now()}`;
+  elements.referencePreviewDialog.showModal();
 }
 
 function chooseTileFile(entry, kind) {
@@ -725,6 +748,10 @@ $("#close-prompt-button").addEventListener("click", () => {
   elements.promptDialog.close();
 });
 $("#save-prompt-button").addEventListener("click", savePrompt);
+$("#close-reference-preview").addEventListener("click", () => elements.referencePreviewDialog.close());
+elements.referencePreviewDialog.addEventListener("click", (event) => {
+  if (event.target === elements.referencePreviewDialog) elements.referencePreviewDialog.close();
+});
 window.addEventListener("resize", () => {
   if (elements.promptDialog.open) syncBboxLayer();
 });
